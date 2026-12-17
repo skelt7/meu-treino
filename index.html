@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#29131f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Meu Treino">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Meu Treino</title>
+<style>
+:root{color-scheme:dark;--bg:#170c12;--panel:#29131f;--pink:#f17baa;--muted:#c5aab7;--line:#60404e}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#38212c,#170c12 55%);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#fff;min-height:100vh;padding:env(safe-area-inset-top) 16px calc(24px + env(safe-area-inset-bottom))}
+main{max-width:560px;margin:0 auto}.top{display:flex;align-items:center;gap:14px;margin:18px 0}.logo{background:var(--pink);color:#351323;border-radius:17px;width:62px;height:62px;display:grid;place-content:center;text-align:center;font-weight:800;font-size:28px}.logo small{font-size:11px;font-weight:600}.panel{background:var(--panel);border:1px solid #553342;border-radius:26px;padding:20px;box-shadow:0 18px 45px #0005}.muted{color:var(--muted)}h1{font-size:25px;margin:0}h2{font-size:19px;margin:18px 0 12px}.progress{height:7px;display:flex;gap:4px;margin:15px 0}.progress span{height:7px;flex:1;background:var(--line);border-radius:8px}.progress span.done{background:var(--pink)}.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:16px 0}.tabs button,.nav button,.reset{border:1px solid #684657;background:#3a202d;color:#f6dce7;border-radius:13px;padding:11px 6px;font-weight:650}.tabs button.active{background:var(--pink);color:#351323;border-color:var(--pink)}.exercise{padding:14px 0;border-bottom:1px solid #513440}.exercise:last-child{border:0}.line{display:flex;align-items:flex-start;gap:12px}.check{appearance:none;width:23px;height:23px;border:2px solid #b99aaa;border-radius:50%;margin:1px 0 0;flex:none}.check:checked{background:var(--pink);border-color:var(--pink);box-shadow:inset 0 0 0 5px var(--panel)}.name{font-weight:700;font-size:16px}.sets{color:#f1c0d4;margin-top:4px;font-size:14px}.note{color:#bda6b0;font-size:13px;margin-top:4px}.weight{display:flex;align-items:center;gap:10px;margin:10px 0 0 35px;color:var(--muted);font-size:13px}.weight input{width:125px;background:#1e1018;border:1px solid #674454;border-radius:10px;padding:9px;color:white;font-size:16px}.nav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:18px}.nav button:disabled{opacity:.35}.reset{width:100%;margin-top:14px;background:transparent}.hint{font-size:12px;color:#bda6b0;line-height:1.5;margin:16px 2px}.count{font-size:29px;font-weight:800}.tag{font-size:12px;color:#351323;background:var(--pink);border-radius:20px;padding:6px 10px;font-weight:700}
+</style>
+</head>
+<body>
+<main>
+ <div class="top"><div class="logo">B<small>TREINO</small></div><div><div class="muted">O teu plano de treino</div><h1>Força & evolução 💪</h1></div></div>
+ <section class="panel">
+  <div class="muted">Exercícios concluídos nesta sessão</div>
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-top:2px"><div class="count" id="count">0 de 6</div><span class="tag" id="percent">0%</span></div>
+  <div class="progress" id="progress"></div>
+  <div class="muted" style="font-size:14px">No teu tempo, ao teu ritmo.</div>
+  <div class="tabs" id="tabs"></div>
+  <h2 id="dayTitle"></h2>
+  <div id="list"></div>
+  <div class="nav"><button id="prev">‹ Anterior</button><span class="muted" id="dayNum"></span><button id="next">Seguinte ›</button></div>
+  <button class="reset" id="reset">Reiniciar este dia</button>
+ </section>
+ <p class="hint">Os dados são guardados neste dispositivo e neste navegador. Se limpares os dados do Safari, poderás perder o histórico. Usa o mesmo endereço web para voltar à tua aplicação.</p>
+</main>
+<script>
+const days=[
+{name:"Peito · Ombros · Tríceps",ex:[["Supino plano","4×8–10","Movimento controlado"],["Supino inclinado com halteres","3×10–12","Banco a 30°"],["Aberturas na máquina","3×12","Alongar sem forçar"],["Shoulder press","3×10","Não bloquear os cotovelos"],["Elevações laterais","3×12–15","Evitar balanço"],["Tríceps na polia","3×12","Cotovelos junto ao corpo"]]},
+{name:"Costas · Bíceps",ex:[["Puxada frontal","4×10–12","Puxar ao peito"],["Remada baixa","3×10–12","Contrair as costas"],["Remada unilateral","3×10","Cada lado"],["Pulldown braços estendidos","3×12","Controlar a descida"],["Curl bíceps com halteres","3×10–12","Sem balançar"],["Curl martelo","3×12","Movimento completo"]]},
+{name:"Pernas completas",ex:[["Agachamento","4×8–10","Manter costas estáveis"],["Leg press","3×12","Não bloquear joelhos"],["Peso morto romeno","3×10","Anca para trás"],["Cadeira extensora","3×12","Contrair no topo"],["Mesa flexora","3×12","Controlar a descida"],["Elevação de gémeos","4×15","Amplitude completa"]]},
+{name:"Superior · Abdominais",ex:[["Supino inclinado","3×10","Controlo na descida"],["Puxada frontal","3×12","Puxar ao peito"],["Elevações laterais","3×15","Carga moderada"],["Curl bíceps","3×12","Sem balanço"],["Tríceps na polia","3×12","Extensão completa"],["Crunch abdominal","3×15","Contrair o abdómen"],["Prancha","3×30–45 s","Manter o corpo alinhado"],["Passadeira inclinada","15–20 min","Ritmo moderado"]]}
+];
+let day=0;
+const key="meuTreinoPWA_v1";
+let saved={};
+try{saved=JSON.parse(localStorage.getItem(key)||"{}")}catch(e){saved={}}
+function state(d,i){return saved[d+"-"+i]||{done:false,weight:""}}
+function put(d,i,obj){saved[d+"-"+i]=obj;localStorage.setItem(key,JSON.stringify(saved))}
+function render(){
+ const exercises=days[day].ex, completed=exercises.filter((_,i)=>state(day,i).done).length;
+ document.getElementById("count").textContent=completed+" de "+exercises.length;
+ document.getElementById("percent").textContent=Math.round(completed/exercises.length*100)+"%";
+ document.getElementById("progress").innerHTML=exercises.map((_,i)=>`<span class="${state(day,i).done?"done":""}"></span>`).join("");
+ document.getElementById("dayTitle").textContent="Dia "+(day+1)+" — "+days[day].name;
+ document.getElementById("dayNum").textContent="Dia "+(day+1)+" / 4";
+ document.getElementById("tabs").innerHTML=days.map((d,i)=>`<button data-day="${i}" class="${i===day?"active":""}">${i+1}</button>`).join("");
+ document.querySelectorAll("[data-day]").forEach(b=>b.onclick=()=>{day=+b.dataset.day;render()});
+ document.getElementById("list").innerHTML=exercises.map((e,i)=>{let s=state(day,i);return `<div class="exercise"><div class="line"><input class="check" type="checkbox" data-check="${i}" ${s.done?"checked":""}><div><div class="name">${e[0]}</div><div class="sets">${e[1]}</div><div class="note">${e[2]}</div></div></div><label class="weight">Peso (kg)<input inputmode="decimal" placeholder="Ex.: 20" data-weight="${i}" value="${s.weight.replace(/&/g,"&amp;").replace(/"/g,"&quot;")}"></label></div>`}).join("");
+ document.querySelectorAll("[data-check]").forEach(el=>el.onchange=()=>{let i=+el.dataset.check,s=state(day,i);put(day,i,{...s,done:el.checked});render()});
+ document.querySelectorAll("[data-weight]").forEach(el=>el.onchange=()=>{let i=+el.dataset.weight,s=state(day,i);put(day,i,{...s,weight:el.value});});
+ document.getElementById("prev").disabled=day===0;document.getElementById("next").disabled=day===3;
+}
+document.getElementById("prev").onclick=()=>{day=Math.max(0,day-1);render()};
+document.getElementById("next").onclick=()=>{day=Math.min(3,day+1);render()};
+document.getElementById("reset").onclick=()=>{if(confirm("Queres limpar os exercícios concluídos deste dia? Os pesos registados serão mantidos.")){days[day].ex.forEach((_,i)=>{let s=state(day,i);put(day,i,{...s,done:false})});render()}};
+if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("./sw.js").catch(()=>{});
+render();
+</script>
+</body></html>
